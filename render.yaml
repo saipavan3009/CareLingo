@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: carelingo-medical-report-translator
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: CARELINGO_TRANSLATION_PROVIDER
+        value: gemini
+      - key: CARELINGO_GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true

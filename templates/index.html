@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f8f7">
+    <meta name="description" content="A patient-friendly medical report translator from English to Telugu.">
+    <title>Medical Report Translator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js', v='workflow-20261111') }}" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Medical Report Translator home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="13" fill="currentColor" />
+            <path d="M20 10v20M10 20h20" stroke="white" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="29" cy="11" r="4" fill="#A7E7DB" />
+          </svg>
+        </span>
+        <span class="brand-name">care<span>lingo</span></span>
+      </a>
+      <div class="header-meta">
+        <span class="secure-label"><span class="secure-dot"></span> Built for clarity</span>
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="language-pair"><span>EN</span><span class="language-arrow" aria-hidden="true">→</span><span lang="te">తెలుగు</span></span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-icon" aria-hidden="true">✳</span> AI-powered English-to-Telugu Translation</div>
+          <h1 id="page-title">Medical Report<br><span>Translator</span></h1>
+          <p class="hero-description">Read an English medical report in Telugu. This college-project prototype can help explain the wording; always confirm medical decisions with your doctor.</p>
+          <div class="hero-points" aria-label="What this project is designed for">
+            <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8" /></svg> Patient-friendly language</span>
+            <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8" /></svg> Medical details kept in view</span>
+          </div>
+        </div>
+
+        <section class="upload-card" aria-labelledby="upload-heading">
+          <div class="card-heading-row">
+            <div>
+              <p class="section-kicker">STEP 01 <span>·</span> ADD YOUR REPORT</p>
+              <h2 id="upload-heading">Start with a report</h2>
+            </div>
+            <span class="step-badge" aria-label="Step 1 of 3">1 <span>/ 3</span></span>
+          </div>
+
+          <input id="report-file" class="visually-hidden" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+          <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-describedby="file-guidance">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M24 31V10m0 0-8 8m8-8 8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M12 27v8a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4v-8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="drop-title">Drop your report here</span>
+            <span class="drop-subtitle">or <span class="browse-link">browse files</span> on your device</span>
+            <span class="file-types" id="file-guidance">PDF, JPG, JPEG or PNG <span>·</span> up to 10 MB</span>
+          </div>
+
+          <div id="selected-file" class="selected-file" hidden>
+            <span class="file-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v6h5M8 14h8M8 17h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <span class="file-details"><strong id="file-name"></strong><span id="file-size"></span></span>
+            <button class="remove-file" id="remove-file" type="button" aria-label="Remove selected file">×</button>
+          </div>
+
+          <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
+
+          {% if translation_settings.external %}
+            {% if translation_settings.ready %}
+          <div class="external-consent" id="external-consent-wrap">
+            <div class="external-consent-details" id="external-consent-details" aria-hidden="false">
+              <h3 class="consent-heading">Translation consent</h3>
+              <label for="external-consent"><input id="external-consent" type="checkbox" value="yes">
+                I agree to send the extracted English report text to an external AI translation service for Telugu translation.
+              </label>
+              <p>External services process submitted text under their own data-use terms; depending on the service and account, text may be used to improve their products. Only extracted English text is sent after you agree; the uploaded PDF is not sent. Use fictional reports for academic testing.</p>
+            </div>
+            <div class="external-consent-confirmation" id="external-consent-confirmation" role="status" aria-live="polite" hidden>
+              <span>Consent confirmed <span aria-hidden="true">✓</span></span>
+              <button id="external-consent-change" class="consent-change" type="button" aria-controls="external-consent-details" aria-expanded="false">Change</button>
+            </div>
+          </div>
+            {% else %}
+          <p class="provider-warning">{{ translation_settings.label }} is not ready. No report text will be sent.</p>
+            {% endif %}
+          {% elif not translation_settings.provider_valid %}
+          <p class="provider-warning">The Translation Service is not configured correctly. Please check the app setup.</p>
+          {% endif %}
+
+          <button id="translate-button" class="primary-button" type="button" disabled aria-busy="false">
+            <span id="translate-button-label">Translate Report</span>
+            <span id="translate-spinner" class="button-spinner" aria-hidden="true" hidden></span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+          </button>
+          <div class="privacy-note">
+            <span class="privacy-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><rect x="4" y="9" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6a3 3 0 1 1 6 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            {% if translation_settings.external and translation_settings.ready %}
+            <p><strong>Your PDF is processed in memory and is not kept permanently by this app.</strong> With your consent, the extracted English report text is sent to the External AI Translation Service for Telugu translation. Use fictional reports for academic testing.</p>
+            {% elif translation_settings.external %}
+            <p><strong>Your PDF is processed in memory and is not kept permanently by this app.</strong> The External AI Translation Service is not ready, so no text will be sent. When it is ready, extracted English text will be sent only after you agree. Use fictional reports for academic testing.</p>
+            {% else %}
+            <p><strong>Your PDF is processed in memory and is not kept permanently by this app.</strong> The configured Translation Service processes the extracted text for Telugu translation.</p>
+            {% endif %}
+          </div>
+        </section>
+      </section>
+
+      <section class="workflow" aria-label="How the translator will work">
+        <div class="workflow-item active"><span class="workflow-number">01</span><span><strong>Add report</strong><small>Choose a file</small></span></div>
+        <span class="workflow-line" aria-hidden="true"></span>
+        <div class="workflow-item"><span class="workflow-number">02</span><span><strong>Translate</strong><small>Review the wording</small></span></div>
+        <span class="workflow-line" aria-hidden="true"></span>
+        <div class="workflow-item"><span class="workflow-number">03</span><span><strong>Take it with you</strong><small>Preview & download</small></span></div>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <p class="section-kicker">YOUR RESULTS <span>·</span> SIDE BY SIDE</p>
+            <h2 id="results-title">A clearer view of your health</h2>
+            <p class="results-intro">The English report and the configured translator’s Telugu output appear here after processing.</p>
+          </div>
+          <button class="download-button" id="download-button" type="button" disabled aria-describedby="download-note">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 14v3h12v-3" /></svg>
+            Download Telugu PDF
+          </button>
+        </div>
+
+        <div class="report-grid">
+          <article class="report-panel original-panel">
+            <div class="panel-heading"><span class="panel-language"><span class="language-chip english-chip">EN</span> Original report</span><span class="panel-state" id="original-report-state">Waiting for report</span></div>
+            <div class="empty-panel" id="original-report-empty"><span class="empty-illustration document-illustration" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 6h14l8 8v26H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M28 6v9h8M17 23h16M17 29h16M17 35h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><strong>Your report will appear here</strong><p>The text from your uploaded file will be shown for you to review.</p></div>
+            <div id="original-report-text" class="extracted-report-text structured-report" aria-label="Extracted English report text" hidden></div>
+          </article>
+          <article class="report-panel telugu-panel">
+            <div class="panel-heading"><span class="panel-language"><span class="language-chip telugu-chip" lang="te">తె</span> Telugu translation</span><span class="panel-state waiting-state" id="telugu-report-state">Translation pending</span></div>
+            <div class="empty-panel" id="telugu-report-placeholder"><span class="empty-illustration sparkle-illustration" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="m24 6 3.7 12.3L40 22l-12.3 3.7L24 38l-3.7-12.3L8 22l12.3-3.7L24 6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m38 31 1.7 5.3L45 38l-5.3 1.7L38 45l-1.7-5.3L31 38l5.3-1.7L38 31Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><strong>No Telugu translation yet</strong><p>The configured Translation Service will show its Telugu output here after processing.</p></div>
+            <div id="telugu-report-text" class="extracted-report-text telugu-report-text structured-report" lang="te" aria-label="Telugu translation" hidden></div>
+          </article>
+        </div>
+        <p class="download-note" id="download-note">Translation output may contain errors. Check numbers, dates, medicine names and dosages against the English report.</p>
+
+        <div class="explanation-grid">
+          <article class="terms-card">
+            <div class="subsection-icon term-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1.9-1.7 1.2-1.7 2.7M12 17h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <div><p class="section-kicker">PLAIN-LANGUAGE GUIDE</p><h3>Medical terms, made simpler</h3><p class="subsection-copy">Difficult terms from your report will be explained in easy Telugu here. No medical explanations are shown until real report text is processed.</p></div>
+            <span class="coming-soon">Coming in a later stage</span>
+          </article>
+          <article class="preview-card">
+            <div class="preview-card-top"><div><p class="section-kicker">PATIENT COPY</p><h3>Telugu report preview</h3></div><span class="preview-language" lang="te">తెలుగు</span></div>
+            <div class="preview-placeholder" id="preview-placeholder"><span class="preview-lines" aria-hidden="true"><i></i><i></i><i></i></span><p>Your patient-friendly Telugu copy will appear here after translation.</p></div>
+            <div id="patient-preview-text" class="patient-preview-text structured-report" lang="te" hidden></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand"><span class="footer-mark" aria-hidden="true">✚</span><span>CareLingo <span class="footer-separator">·</span> College project</span></div>
+      {% if translation_settings.external and translation_settings.ready %}
+      <p>Privacy: Your PDF is processed in memory and is not kept permanently by this app. With your consent, extracted English text is sent to the configured External AI Translation Service; use fictional reports for academic testing. Machine translations can contain errors. Confirm medical details with your doctor.</p>
+      {% elif translation_settings.external %}
+      <p>Privacy: Your PDF is processed in memory and not kept permanently by this app. The External AI Translation Service is not ready, so no text will be sent. When ready, extracted English text is sent only after you agree. Use fictional reports for academic testing. Machine translations can contain errors. Confirm medical details with your doctor.</p>
+      {% else %}
+      <p>Privacy: Your PDF is processed in memory and not kept permanently by this app. The configured Translation Service processes the extracted text. Machine translations can contain errors. Confirm medical details with your doctor.</p>
+      {% endif %}
+    </footer>
+    <script id="translation-settings" type="application/json">{{ translation_settings|tojson }}</script>
+  </body>
+</html>
